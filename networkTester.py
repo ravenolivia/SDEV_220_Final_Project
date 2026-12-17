@@ -3,26 +3,72 @@ import subprocess
 import platform
 import time
 import urllib.request
+import urllib.error
 
 # Performs various network diagnostic tests    
 class NetworkTester:
     def __init__(self):
         # Maximum timeout for network tests in seconds
-        self.timeout = 5
+        self.timeout = 3
         # Dictionary to store the results of various network tests
         self.results = {}
+        # Setting the default host for ping tests to Google's public DNS server
+        self.ping_host = "8.8.8.8"
     
     # Perform a ping test to check connectivity to a host
-    def ping_test():
-    
+    def ping_test(self, ping_host):
+        if platform.system().lower() == "windows":
+            param = "-n"
+        else:
+            param = "-c"
+
+        command = ["ping", param, str(self.timeout), ping_host]
+
+        try:
+            result = subprocess.run(
+                command,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=self.timeout,
+            )
+            is_reachable = result.returncode == 0
+            
+        except (subprocess.SubprocessError, OSError):
+            is_reachable = False
+
+        return is_reachable
+
     # Accepts a domain name and performs a DNS lookup
-    def dns_lookup():
+    def dns_lookup(self, domain):
+        try:
+            ip_address = socket.gethostbyname(domain)
+            return ip_address
+        except socket.gaierror:
+            return None
         
     # Checks if a website is reachable
-    def website_test():
+    def website_test(self, url):
+        timeout = 10  # seconds
+        req = urllib.request.Request(
+            url, 
+            headers={'User-Agent': 'Mozilla/5.0'}
+        )
+        
+        try:
+            # returns status code 200 if successful
+            response = urllib.request.urlopen(req, timeout=timeout)
+            return response.status
+        
+        # returns the HTTP error code if the server rejected the request
+        except urllib.error.HTTPError as error:
+            return error # for just '404' or '500', use error.code
+        
+        # returns the URL error code if the website is not reachable
+        except urllib.error.URLError as error:
+            return error.reason
         
     # Tests if a specific network port is reachable
-    def port_test():
+    #def port_test():
         
     # Measures basic internet download speed only
-    def speed_test():
+    #def speed_test():
