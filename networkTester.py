@@ -67,8 +67,28 @@ class NetworkTester:
         except urllib.error.URLError as error:
             return error.reason
         
-    # Tests if a specific network port is reachable
-    #def port_test():
+    # Tests if commonly used network ports are open
+    def port_test(self, host):
+        ip_address = self.dns_lookup(host)
+        if not ip_address:
+            return False
+        
+        open_ports = []
+        
+        common_ports = [80, 443, 21, 22, 25, 110, 143, 53, 123]  # Commonly used ports
+        
+        for port in common_ports:
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.settimeout(1)
+            try:
+                if s.connect_ex((ip_address, port)) == 0:
+                    open_ports.append(port)
+            except (socket.timeout, socket.error):
+                pass
+
+        return open_ports
+
+        s.close()
         
     # Measures basic internet download speed only
     #def speed_test():
