@@ -4,6 +4,7 @@ import platform
 import time
 import urllib.request
 import urllib.error
+import statistics
 
 # Performs various network diagnostic tests    
 class NetworkTester:
@@ -91,4 +92,41 @@ class NetworkTester:
         s.close()
         
     # Measures basic internet download speed only
-    #def speed_test():
+    def speed_test(self):
+        download_file = "https://proof.ovh.us/files/100Mb.dat"
+        
+        speeds = []
+        
+        try:
+            for attempt in range(3):  # Try up to 3 times
+                
+                download_test = urllib.request.urlopen(download_file, timeout=60)
+            
+                start_time = time.perf_counter()
+                total_bytes = 0
+                
+                while True:
+                    chunk = download_test.read(1024 * 1024)  # Read in 1 MB chunks
+                    
+                    if not chunk:
+                        break
+                    
+                    total_bytes += len(chunk)
+            
+                # test_data = download_test.read()  # Read the downloaded data
+            
+                elapsed_time = time.perf_counter() - start_time
+                
+                download_speed = (total_bytes * 8) / elapsed_time / 1000000 # mbps
+                
+                speeds.append(download_speed)
+                
+            median_speed = statistics.median(speeds)
+            
+            return speeds, median_speed
+            
+        
+        except (urllib.error.URLError, socket.timeout) as e:
+            print(f"Error occurred during speed test: {e}")
+            return None
+            
