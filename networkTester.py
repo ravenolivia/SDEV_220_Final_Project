@@ -125,8 +125,8 @@ class NetworkTester:
         
     # Measures basic internet download speed only
     def speed_test(self):
-        # URL of a large file to download for measuring internet speed
-        download_file = "https://proof.ovh.us/files/100Mb.dat"
+        # URL of a dummy file to download for measuring internet speed
+        download_file = "https://proof.ovh.us/files/10Mb.dat"
         
         download_speeds = []
         

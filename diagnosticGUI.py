@@ -295,9 +295,8 @@ class DiagnosticGUI:
                 "error": str(error)
             }
 
-        # Run ping test
         try:
-            
+            # Run ping test
             if test_name == "ping":
                 host = self.host_var.get().strip()
                 
@@ -306,7 +305,7 @@ class DiagnosticGUI:
                 
                 self.results["ping_test"] = self.tester.ping_test(host)
 
-        # Run DNS lookup
+            # Run DNS lookup
             elif test_name == "dns":
                 domain = self.domain_var.get().strip()
                 
@@ -315,7 +314,7 @@ class DiagnosticGUI:
                 
                 self.results["dns_lookup"] = self.tester.dns_lookup(domain)
 
-        # Run website test
+            # Run website test
             elif test_name == "website":
                 url = self.url_var.get().strip()
                 
@@ -324,7 +323,7 @@ class DiagnosticGUI:
                 
                 self.results["website_test"] = self.tester.website_test(url)
 
-        # Run port test
+            # Run port test
             elif test_name == "port":
                 domain = self.domain_var.get().strip()
             
@@ -333,7 +332,7 @@ class DiagnosticGUI:
             
                 self.results["port_test"] = self.tester.port_test(domain)
 
-        # Run download speed test
+            # Run download speed test
             elif test_name == "speed":
                 self.results["speed_test"] = self.tester.speed_test()
             
