@@ -31,12 +31,8 @@ class DiagnosticGUI:
         self.domain_var = tk.StringVar(value="google.com")
         self.url_var = tk.StringVar(value="https://www.google.com")
         
-        # Diagnostic test selections
-        self.ping_var = tk.BooleanVar(value=True)
-        self.dns_var = tk.BooleanVar(value=True)
-        self.website_var = tk.BooleanVar(value=True)
-        self.port_var = tk.BooleanVar(value=True)
-        self.speed_var = tk.BooleanVar(value=False)
+        # Stores input box references
+        self.input_boxes = {}
         
     # Creates and initializes the GUI widgets
     def create_widgets(self):
@@ -51,7 +47,15 @@ class DiagnosticGUI:
         title.pack(pady=15)
 
         # Input section
-        input_frame = tk.Frame(self.root, bg="#101820")
+        input_frame = tk.LabelFrame(
+            self.root,
+            text=" TEST INPUTS ",
+            font=("Courier New", 10, "bold"),
+            bg="#101820",
+            fg="#39FF14",
+            padx=15,
+            pady=10
+        )
         input_frame.pack(pady=10)
 
         label_options = {
@@ -65,22 +69,28 @@ class DiagnosticGUI:
             "bg": "#202B33",
             "fg": "#FFFFFF",
             "insertbackground": "#39FF14",
-            "width": 30
+            "width": 35,
+            "highlightthickness": 2,
+            "highlightbackground": "#202B33",
+            "highlightcolor": "#39FF14"
         }
 
-        # Host input
+        # Ping Host input
         tk.Label(
             input_frame,
             text="Ping Host:",
             **label_options
         ).grid(row=0, column=0, sticky="w", padx=5, pady=5)
 
-        tk.Entry(
+        self.input_boxes["ping"] = tk.Entry(
             input_frame,
             textvariable=self.host_var,
             **entry_options
-        ).grid(row=0, column=1, padx=5, pady=5)
-
+        )
+        self.input_boxes["ping"].grid(
+            row=0, column=1, padx=5, pady=5
+            )
+        
         # Domain input
         tk.Label(
             input_frame,
@@ -88,11 +98,14 @@ class DiagnosticGUI:
             **label_options
         ).grid(row=1, column=0, sticky="w", padx=5, pady=5)
 
-        tk.Entry(
+        self.input_boxes["dns"] = tk.Entry(
             input_frame,
             textvariable=self.domain_var,
             **entry_options
-        ).grid(row=1, column=1, padx=5, pady=5)
+        )
+        self.input_boxes["dns"].grid(
+            row=1, column=1, padx=5, pady=5
+        )
 
         # Website input
         tk.Label(
@@ -101,16 +114,19 @@ class DiagnosticGUI:
             **label_options
         ).grid(row=2, column=0, sticky="w", padx=5, pady=5)
 
-        tk.Entry(
+        self.input_boxes["website"] = tk.Entry(
             input_frame,
             textvariable=self.url_var,
             **entry_options
-        ).grid(row=2, column=1, padx=5, pady=5)
+        )
+        self.input_boxes["website"].grid(
+            row=2, column=1, padx=5, pady=5
+        )
 
-        # Diagnostic test selection section
+        # Diagnostic test buttons
         test_frame = tk.LabelFrame(
             self.root,
-            text=" SELECT DIAGNOSTIC TESTS ",
+            text=" SELECT DIAGNOSTIC TEST ",
             font=("Courier New", 10, "bold"),
             bg="#101820",
             fg="#39FF14",
@@ -119,63 +135,53 @@ class DiagnosticGUI:
         )
         test_frame.pack(pady=10)
 
-        check_options = {
-            "font": ("Courier New", 10),
-            "bg": "#101820",
+        button_options = {
+            "font": ("Courier New", 10, "bold"),
+            "bg": "#202B33",
             "fg": "#39FF14",
-            "selectcolor": "#202B33",
-            "activebackground": "#101820",
-            "activeforeground": "#39FF14"
+            "activebackground": "#39FF14",
+            "activeforeground": "#101820"
         }
 
-        tk.Checkbutton(
+        # Ping test button
+        tk.Button(
             test_frame,
-            text="Ping Test",
-            variable=self.ping_var,
-            **check_options
-        ).grid(row=0, column=0, sticky="w", padx=10, pady=5)
+            text="RUN PING TEST",
+            command=lambda: self.run_diagnostic("ping"),
+            **button_options
+        ).grid(row=0, column=0, padx=10, pady=5)
 
-        tk.Checkbutton(
+        # DNS lookup button
+        tk.Button(
             test_frame,
-            text="DNS Lookup",
-            variable=self.dns_var,
-            **check_options
-        ).grid(row=0, column=1, sticky="w", padx=10, pady=5)
+            text="RUN DNS LOOKUP",
+            command=lambda: self.run_diagnostic("dns"),
+            **button_options
+        ).grid(row=0, column=1, padx=10, pady=5)
 
-        tk.Checkbutton(
+        # Website test button
+        tk.Button(
             test_frame,
-            text="Website Test",
-            variable=self.website_var,
-            **check_options
-        ).grid(row=1, column=0, sticky="w", padx=10, pady=5)
+            text="RUN WEBSITE TEST",
+            command=lambda: self.run_diagnostic("website"),
+            **button_options
+        ).grid(row=1, column=0, padx=10, pady=5)
 
-        tk.Checkbutton(
+        # Port test button
+        tk.Button(
             test_frame,
-            text="Port Test",
-            variable=self.port_var,
-            **check_options
-        ).grid(row=1, column=1, sticky="w", padx=10, pady=5)
+            text="RUN PORT TEST",
+            command=lambda: self.run_diagnostic("port"),
+            **button_options
+        ).grid(row=1, column=1, padx=10, pady=5)
 
-        tk.Checkbutton(
+        # Download speed test button
+        tk.Button(
             test_frame,
-            text="Download Speed Test",
-            variable=self.speed_var,
-            **check_options
-        ).grid(row=2, column=0, sticky="w", padx=10, pady=5)
-
-        # Run diagnostic button
-        run_button = tk.Button(
-            self.root,
-            text="RUN DIAGNOSTICS",
-            command=self.run_diagnostic,
-            font=("Courier New", 11, "bold"),
-            bg="#39FF14",
-            fg="#101820",
-            activebackground="#2BCC10",
-            padx=20,
-            pady=5
-        )
-        run_button.pack(pady=10)
+            text="RUN SPEED TEST",
+            command=lambda: self.run_diagnostic("speed"),
+            **button_options
+        ).grid(row=2, column=0, columnspan=2, padx=10, pady=5)
 
         # Status label
         self.status_label = tk.Label(
@@ -224,26 +230,39 @@ class DiagnosticGUI:
 
         scrollbar.config(command=self.results_display.yview)
         
+    # Highlights the input box needed for specific test
+    def highlight_input_box(self, test_name):
+        
+        # Reset all input box backgrounds to default
+        for entry in self.input_boxes.values():
+            entry.config(
+                bg="#202B33",
+                highlightbackground="#202B33",
+            )
+        # Highlight the specific input box for the test
+        if test_name in self.input_boxes:
+            selected_entry = self.input_boxes[test_name]
+            
+            selected_entry.config(
+                bg="#263D2A",
+                highlightbackground="#39FF14"
+            )
+            
+            selected_entry.focus_set()
+        
     # Executes diagnostic tests, calls appropriate functions, and collects results
     # Sends results to diagnosticReport for analysis and diagnosticHistory for storage    
-    def run_diagnostic(self):
-        # Check whether at least one test was selected
-        if not any([
-            self.ping_var.get(),
-            self.dns_var.get(),
-            self.website_var.get(),
-            self.port_var.get(),
-            self.speed_var.get()
-        ]):
-            self.status_label.config(
-                text="STATUS: SELECT AT LEAST ONE TEST"
-            )
-            return
-
+    def run_diagnostic(self, test_name):
+        # Execute the one selected test
+        self.highlight_input_box(test_name)
+        
         # Clear results from the previous session
         self.results = {}
+        
+        self.status_label.config(
+            text=f"STATUS: RUNNING {test_name.upper()} TEST"
+        )
 
-        self.status_label.config(text="STATUS: RUNNING DIAGNOSTICS...")
         self.root.update_idletasks()
 
         # Gather basic network information
@@ -276,51 +295,52 @@ class DiagnosticGUI:
                 "error": str(error)
             }
 
-        # Run ping test
-        if self.ping_var.get():
-            try:
-                self.results["ping_test"] = self.tester.ping_test(
-                    self.host_var.get()
-                )
-            except Exception as error:
-                self.results["ping_test"] = {"error": str(error)}
+        try:
+            # Run ping test
+            if test_name == "ping":
+                host = self.host_var.get().strip()
+                
+                if not host:
+                    raise ValueError("Host cannot be empty.")
+                
+                self.results["ping_test"] = self.tester.ping_test(host)
 
-        # Run DNS lookup
-        if self.dns_var.get():
-            try:
-                self.results["dns_lookup"] = self.tester.dns_lookup(
-                    self.domain_var.get()
-                )
-            except Exception as error:
-                self.results["dns_lookup"] = {"error": str(error)}
+            # Run DNS lookup
+            elif test_name == "dns":
+                domain = self.domain_var.get().strip()
+                
+                if not domain:
+                    raise ValueError("Domain cannot be empty.")
+                
+                self.results["dns_lookup"] = self.tester.dns_lookup(domain)
 
-        # Run website test
-        if self.website_var.get():
-            try:
-                self.results["website_test"] = self.tester.website_test(
-                    self.url_var.get()
-                )
-            except Exception as error:
-                self.results["website_test"] = {"error": str(error)}
+            # Run website test
+            elif test_name == "website":
+                url = self.url_var.get().strip()
+                
+                if not url:
+                    raise ValueError("URL cannot be empty.")
+                
+                self.results["website_test"] = self.tester.website_test(url)
 
-        # Run port test
-        if self.port_var.get():
-            try:
-                self.results["port_test"] = self.tester.port_test(
-                    self.domain_var.get()
-                )
-            except Exception as error:
-                self.results["port_test"] = {"error": str(error)}
+            # Run port test
+            elif test_name == "port":
+                domain = self.domain_var.get().strip()
+            
+                if not domain:
+                    raise ValueError("Domain cannot be empty.")
+            
+                self.results["port_test"] = self.tester.port_test(domain)
 
-        # Run download speed test
-        if self.speed_var.get():
-            try:
+            # Run download speed test
+            elif test_name == "speed":
                 self.results["speed_test"] = self.tester.speed_test()
-            except Exception as error:
-                self.results["speed_test"] = {
-                    "result": None,
-                    "error": str(error)
-                }
+            
+            else:
+                raise ValueError(f"Unknown test name: {test_name}")
+        
+        except Exception as error:
+            self.results["error"] = str(error)
 
         # Pass results to the report class
         self.report.analyze_results(self.results)
@@ -329,7 +349,7 @@ class DiagnosticGUI:
         # Display the completed report
         self.display_results()
 
-        self.status_label.config(text="STATUS: DIAGNOSTICS COMPLETE")
+        self.status_label.config(text="STATUS: DIAGNOSTIC COMPLETE")
         
 
     # Displays results of completed tests and troubleshooting recommendations
@@ -346,6 +366,3 @@ class DiagnosticGUI:
         self.create_widgets()
         self.root.mainloop()
         
-if __name__ == "__main__":
-    app = DiagnosticGUI()
-    app.run()

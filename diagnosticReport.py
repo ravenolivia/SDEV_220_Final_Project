@@ -1,5 +1,7 @@
 from datetime import datetime
 import platform
+import stat
+from turtle import st
 
 # Analyzes network diagnostic results and generates troubleshooting recommendations
 class DiagnosticReport:
@@ -8,18 +10,24 @@ class DiagnosticReport:
         self.results = {}
         # List containing troubleshooting recommendations
         self.recommendations = []
+        # List containing informational messages
+        self.findings = []
     
     # Evaluates the results from networkTester and networkInfo
     def analyze_results(self, results):
         self.results = results
+        # Reset the findings list for the new analysis
         self.recommendations = []
+        self.findings = []
+        # Generates findings based on the new results
+        #self.generate_recommendations()
     
     # Generates simple troubleshooting recommendations based on the analysis
     def generate_recommendations(self):
         # Check local network information
         network_info = self.results.get("network_info", {})
         
-        if not network_info.get("local_ip"):
+        if network_info and not network_info.get("local_ip"):
             self.recommendations.append(
                 "Your computer could not identify a local IP address. "
                 "Please check your network connection."
@@ -28,77 +36,122 @@ class DiagnosticReport:
         # Check default gateway
         gateway = self.results.get("gateway", {})
         
-        if gateway and not gateway.get("reachable"):
-            self.recommendations.append(
-                "Your router is not reachable. "
-                "Please check your network connection. "
-                "Your hardware (router and modem) may need to be restarted. "
-                "If the problem persists, contact your Internet Service Provider."
-            )
+        if gateway:
+            if gateway.get("reachable") is False:
+                self.recommendations.append(
+                    "Your router is not reachable. "
+                    "Please check your network connection. "
+                    "Your hardware (router and modem) may need to be restarted. "
+                    "If the problem persists, contact your Internet Service Provider."
+                )
             
         # Check ping results
         ping = self.results.get("ping_test", {})
-
-        if ping and not ping.get("reachable"):
-            self.recommendations.append(
-                "Ping tests to external servers are failing. "
-                "Please check your network connection and firewall settings."
-            )
+        
+        if ping:
+            if ping.get("reachable") is False:
+                self.recommendations.append(
+                    "Ping tests to external servers are failing. "
+                    "Please check your network connection and firewall settings."
+                )
+            else:
+                self.findings.append(
+                    "Ping tests to external servers are successful. "
+                    "No issues detected with external connectivity."
+                )
             
         # Check DNS results
         dns = self.results.get("dns_lookup", {})
 
-        if dns and not dns.get("resolved_ip"):
-            self.recommendations.append(
-                "DNS lookup tests are failing. "
-                "Please check your network connection and DNS settings."
-            )
-            
-            if platform.system().lower() == "windows":
+        if dns:
+            if not dns.get("resolved_ip"):
                 self.recommendations.append(
-                    "You can try flushing your DNS cache by running " 
-                    "'ipconfig /flushdns' in the Command Prompt."
+                    "DNS lookup tests are failing. "
+                    "Your computer could not resolve the domain name into an IP address. "
+                    "Please check your network connection and DNS settings."
                 )
+            
+                if platform.system().lower() == "windows":
+                    self.recommendations.append(
+                        "You can try flushing your DNS cache by running " 
+                        "'ipconfig /flushdns' in the Command Prompt."
+                    )
+                else:
+                    self.recommendations.append(
+                        "Look up the appropriate terminal command to flush your "
+                        "DNS cache for your current macOS version."
+                    )
             else:
-                self.recommendations.append(
-                    "Look up the appropriate terminal command to flush your "
-                    "DNS cache for your current macOS version."
+                self.findings.append(
+                    "DNS lookup tests are successful. "
+                    "No issues detected with DNS resolution."
                 )
                 
         # Check website connectivity
         website = self.results.get("website_test")
 
-        if website is not None:
-            if not website.get("status"):
-                self.recommendations.append(
-                    "Unable to reach the specified website. "
-                    "Please check your network connection and website URL. "
-                    "If the problem persists, try accessing the website from a "
-                    "private browser window, or a different device/network."
-                )
+        if website:
+            status = website.get("status")
             
-            else:
+            if isinstance(status, int):
+                
+                if 200 <= status < 300:
+                    self.findings.append(
+                        f"(HTTP {status}) Website connection successful."
+                    )
+                elif 300 <= status < 400:
+                    self.findings.append(
+                        f"(HTTP {status}) Website returned a redirect "
+                        "The server responded and redirected the request."
+                    )
+                elif 400 <= status < 500:
+                    self.recommendations.append(
+                        f"(HTTP {status}) Website returned a client error. "
+                        "The server did respond, but the request was not accepted. "
+                        "Please check the website URL, firewall settings, or VPN connection. "
+                        "If the problem persists, try accessing the website from a "
+                        "private browser window, or a different device/network."
+                    )
+                    
+                elif 500 <= status < 600:
+                    self.recommendations.append(
+                    f"(HTTP {status}) Website returned a server error. "
+                    "Try to reload the page in one minute, check the website URL, "
+                    "try accessing the website from a private browser window or from "
+                    "your phone, and/or clear your browser cache and cookies."
+                )
+                else:
+                    self.recommendations.append(
+                        f"(HTTP {status}) Website returned an unexpected status code. "
+                        "Please check the website URL, firewall settings, or VPN connection. "
+                        "If the problem persists, try accessing the website from a "
+                        "private browser window, or a different device/network."
+                    )
+            
+            elif status is not None:
                 self.recommendations.append(
-                    "The specified website is reachable. "
-                    "No issues detected with website connectivity."
+                    f"(HTTP {status}) Website test encountered an error: {status}. "
+                    "Check your internet connection and try again."
                 )
             
         # Check port connectivity
         port = self.results.get("port_test")
 
-        if port is not None:
-            if not port.get("open_ports"):
+        if port: 
+            open_ports = port.get("open_ports", [])
+            
+            if open_ports:
+                self.findings.append(
+                    f"Open ports detected: {open_ports}. "
+                    "The domain is receiving incoming connections on these ports."
+                )
+            else:
                 self.recommendations.append(
-                    "No ports were found to be open. "
+                    f"No ports were found to be open. "
                     "Please check your network connection, firewall "
                     "settings, and router configuration. "
                     "This may not necessarily indicate a problem with your network, "
                     "but it is worth investigating further."
-                )
-            else:
-                self.recommendations.append(
-                    f"Open ports detected: "
-                    f"{port.get('open_ports')}"
                 )
             
         # Check download speed results
@@ -234,6 +287,9 @@ class DiagnosticReport:
 
         for recommendation in self.recommendations:
             report.append(f"- {recommendation}")
+            
+        for finding in self.findings:
+            report.append(f"- {finding}")
 
         report.append("\n" + "=" * 45)
         report.append("             END OF REPORT")

@@ -73,8 +73,8 @@ class NetworkTester:
         
         try:
             # returns status code 200 if successful
-            response = urllib.request.urlopen(req, timeout=timeout)
-            status = response.status
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                status = response.status
         
         # returns the HTTP error code if the server rejected the request
         except urllib.error.HTTPError as error:
@@ -125,8 +125,8 @@ class NetworkTester:
         
     # Measures basic internet download speed only
     def speed_test(self):
-        # URL of a large file to download for measuring internet speed
-        download_file = "https://proof.ovh.us/files/100Mb.dat"
+        # URL of a dummy file to download for measuring internet speed
+        download_file = "https://proof.ovh.us/files/10Mb.dat"
         
         download_speeds = []
         
