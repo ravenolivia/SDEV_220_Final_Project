@@ -12,8 +12,6 @@ class NetworkTester:
     def __init__(self):
         # Ping count
         self.ping_count = 4
-        # Dictionary to store the results of various network tests
-        self.results = {}
         # Setting the default host for ping tests to Google's public DNS server
         self.host = "8.8.8.8"
     
@@ -43,19 +41,27 @@ class NetworkTester:
         # Host is considered unreachable if an exception occurs
         except (subprocess.SubprocessError, OSError):
             reachable = False
-
-        return reachable
+        
+        return {
+            "host": host,
+            "reachable": reachable
+        }
 
     # Accepts a domain name and performs a DNS lookup to return the resolved IP address
     def dns_lookup(self, domain):
         try:
             resolved_ip = socket.gethostbyname(domain)
-            return resolved_ip
-        
+            result = resolved_ip
+
         # Return None if DNS lookup fails
         except socket.gaierror:
-            return None
-        
+            result = None
+
+        return {
+            "domain": domain,
+            "resolved_ip": result
+        }
+    
     # Checks if a website is reachable
     def website_test(self, target_url):
         timeout = 10  # seconds
@@ -68,19 +74,26 @@ class NetworkTester:
         try:
             # returns status code 200 if successful
             response = urllib.request.urlopen(req, timeout=timeout)
-            return response.status
+            status = response.status
         
         # returns the HTTP error code if the server rejected the request
         except urllib.error.HTTPError as error:
-            return error # for just '404' or '500', use error.code
+            status = error.code
         
         # returns the URL error code if the website is not reachable
         except urllib.error.URLError as error:
-            return error.reason
+            status = error.reason
         
+        return {
+            "target_url": target_url,
+            "status": status
+        }
+    
     # Tests if commonly used network ports are open
     def port_test(self, host):
-        resolved_ip = self.dns_lookup(host)
+        dns_info = self.dns_lookup(host)
+        
+        resolved_ip = dns_info["resolved_ip"]
         
         # If DNS lookup fails, there are no open ports to check
         if not resolved_ip:
@@ -90,7 +103,7 @@ class NetworkTester:
             open_ports = []
         
             test_ports = [80, 443, 21, 22, 25, 110, 143, 53, 123]  # Commonly used ports
-        
+            
             # Iterate through the list of commonly used ports and check if they are open
             for port in test_ports:
                 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -105,7 +118,10 @@ class NetworkTester:
                     except (socket.timeout, socket.error):
                         pass
                     
-        return open_ports
+        return {
+            "host": host,
+            "open_ports": open_ports
+        }
         
     # Measures basic internet download speed only
     def speed_test(self):
@@ -140,9 +156,15 @@ class NetworkTester:
             # Calculating the median speed accounts for outliers and provides a more accurate download speed measurement
             median_speed = statistics.median(download_speeds)
             
-            return download_speeds, median_speed
+            result = {
+                "median_speed": median_speed,
+                "download_speeds": download_speeds
+            }
         
         # If an error occurs during the speed test, return None
         except (urllib.error.URLError, socket.timeout):
-            return None
+            result = None
             
+        return {
+            "result": result
+        }
