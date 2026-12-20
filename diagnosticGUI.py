@@ -346,6 +346,3 @@ class DiagnosticGUI:
         self.create_widgets()
         self.root.mainloop()
         
-if __name__ == "__main__":
-    app = DiagnosticGUI()
-    app.run()

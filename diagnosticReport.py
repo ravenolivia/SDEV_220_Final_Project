@@ -8,18 +8,24 @@ class DiagnosticReport:
         self.results = {}
         # List containing troubleshooting recommendations
         self.recommendations = []
+        # List containing informational messages
+        self.findings = []
     
     # Evaluates the results from networkTester and networkInfo
     def analyze_results(self, results):
         self.results = results
+        # Reset the findings list for the new analysis
         self.recommendations = []
+        self.findings = []
+        # Generates findings based on the new results
+        #self.generate_recommendations()
     
     # Generates simple troubleshooting recommendations based on the analysis
     def generate_recommendations(self):
         # Check local network information
         network_info = self.results.get("network_info", {})
         
-        if not network_info.get("local_ip"):
+        if network_info and not network_info.get("local_ip"):
             self.recommendations.append(
                 "Your computer could not identify a local IP address. "
                 "Please check your network connection."
@@ -28,22 +34,29 @@ class DiagnosticReport:
         # Check default gateway
         gateway = self.results.get("gateway", {})
         
-        if gateway and not gateway.get("reachable"):
-            self.recommendations.append(
-                "Your router is not reachable. "
-                "Please check your network connection. "
-                "Your hardware (router and modem) may need to be restarted. "
-                "If the problem persists, contact your Internet Service Provider."
-            )
+        if gateway:
+            if gateway.get("reachable") is False:
+                self.recommendations.append(
+                    "Your router is not reachable. "
+                    "Please check your network connection. "
+                    "Your hardware (router and modem) may need to be restarted. "
+                    "If the problem persists, contact your Internet Service Provider."
+                )
             
         # Check ping results
         ping = self.results.get("ping_test", {})
 
-        if ping and not ping.get("reachable"):
-            self.recommendations.append(
-                "Ping tests to external servers are failing. "
-                "Please check your network connection and firewall settings."
-            )
+        if ping:
+            if ping.get("reachable") is False:
+                self.recommendations.append(
+                    "Ping tests to external servers are failing. "
+                    "Please check your network connection and firewall settings."
+                )
+            else:
+                self.findings.append(
+                    "Ping tests to external servers are successful. "
+                    "No issues detected with external connectivity."
+                )
             
         # Check DNS results
         dns = self.results.get("dns_lookup", {})
@@ -234,6 +247,9 @@ class DiagnosticReport:
 
         for recommendation in self.recommendations:
             report.append(f"- {recommendation}")
+            
+        for finding in self.findings:
+            report.append(f"- {finding}")
 
         report.append("\n" + "=" * 45)
         report.append("             END OF REPORT")
