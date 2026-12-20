@@ -45,7 +45,7 @@ class DiagnosticReport:
             
         # Check ping results
         ping = self.results.get("ping_test", {})
-
+        
         if ping:
             if ping.get("reachable") is False:
                 self.recommendations.append(
@@ -61,21 +61,28 @@ class DiagnosticReport:
         # Check DNS results
         dns = self.results.get("dns_lookup", {})
 
-        if dns and not dns.get("resolved_ip"):
-            self.recommendations.append(
-                "DNS lookup tests are failing. "
-                "Please check your network connection and DNS settings."
-            )
-            
-            if platform.system().lower() == "windows":
+        if dns:
+            if not dns.get("resolved_ip"):
                 self.recommendations.append(
-                    "You can try flushing your DNS cache by running " 
-                    "'ipconfig /flushdns' in the Command Prompt."
+                    "DNS lookup tests are failing. "
+                    "Your computer could not resolve the domain name into an IP address. "
+                    "Please check your network connection and DNS settings."
                 )
+            
+                if platform.system().lower() == "windows":
+                    self.recommendations.append(
+                        "You can try flushing your DNS cache by running " 
+                        "'ipconfig /flushdns' in the Command Prompt."
+                    )
+                else:
+                    self.recommendations.append(
+                        "Look up the appropriate terminal command to flush your "
+                        "DNS cache for your current macOS version."
+                    )
             else:
-                self.recommendations.append(
-                    "Look up the appropriate terminal command to flush your "
-                    "DNS cache for your current macOS version."
+                self.findings.append(
+                    "DNS lookup tests are successful. "
+                    "No issues detected with DNS resolution."
                 )
                 
         # Check website connectivity
