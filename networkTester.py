@@ -73,8 +73,8 @@ class NetworkTester:
         
         try:
             # returns status code 200 if successful
-            response = urllib.request.urlopen(req, timeout=timeout)
-            status = response.status
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                status = response.status
         
         # returns the HTTP error code if the server rejected the request
         except urllib.error.HTTPError as error:

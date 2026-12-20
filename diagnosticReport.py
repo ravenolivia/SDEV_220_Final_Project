@@ -1,5 +1,7 @@
 from datetime import datetime
 import platform
+import stat
+from turtle import st
 
 # Analyzes network diagnostic results and generates troubleshooting recommendations
 class DiagnosticReport:
@@ -88,19 +90,48 @@ class DiagnosticReport:
         # Check website connectivity
         website = self.results.get("website_test")
 
-        if website is not None:
-            if not website.get("status"):
-                self.recommendations.append(
-                    "Unable to reach the specified website. "
-                    "Please check your network connection and website URL. "
-                    "If the problem persists, try accessing the website from a "
-                    "private browser window, or a different device/network."
-                )
+        if website:
+            status = website.get("status")
             
-            else:
+            if isinstance(status, int):
+                
+                if 200 <= status < 300:
+                    self.findings.append(
+                        f"(HTTP {status}) Website connection successful."
+                    )
+                elif 300 <= status < 400:
+                    self.findings.append(
+                        f"(HTTP {status}) Website returned a redirect "
+                        "The server responded and redirected the request."
+                    )
+                elif 400 <= status < 500:
+                    self.recommendations.append(
+                        f"(HTTP {status}) Website returned a client error. "
+                        "The server did respond, but the request was not accepted. "
+                        "Please check the website URL, firewall settings, or VPN connection. "
+                        "If the problem persists, try accessing the website from a "
+                        "private browser window, or a different device/network."
+                    )
+                    
+                elif 500 <= status < 600:
+                    self.recommendations.append(
+                    f"(HTTP {status}) Website returned a server error. "
+                    "Try to reload the page in one minute, check the website URL, "
+                    "try accessing the website from a private browser window or from "
+                    "your phone, and/or clear your browser cache and cookies."
+                )
+                else:
+                    self.recommendations.append(
+                        f"(HTTP {status}) Website returned an unexpected status code. "
+                        "Please check the website URL, firewall settings, or VPN connection. "
+                        "If the problem persists, try accessing the website from a "
+                        "private browser window, or a different device/network."
+                    )
+            
+            elif status is not None:
                 self.recommendations.append(
-                    "The specified website is reachable. "
-                    "No issues detected with website connectivity."
+                    f"(HTTP {status}) Website test encountered an error: {status}. "
+                    "Check your internet connection and try again."
                 )
             
         # Check port connectivity
