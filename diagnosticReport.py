@@ -137,19 +137,21 @@ class DiagnosticReport:
         # Check port connectivity
         port = self.results.get("port_test")
 
-        if port is not None:
-            if not port.get("open_ports"):
+        if port: 
+            open_ports = port.get("open_ports", [])
+            
+            if open_ports:
+                self.findings.append(
+                    f"Open ports detected: {open_ports}. "
+                    "The domain is receiving incoming connections on these ports."
+                )
+            else:
                 self.recommendations.append(
-                    "No ports were found to be open. "
+                    f"No ports were found to be open. "
                     "Please check your network connection, firewall "
                     "settings, and router configuration. "
                     "This may not necessarily indicate a problem with your network, "
                     "but it is worth investigating further."
-                )
-            else:
-                self.recommendations.append(
-                    f"Open ports detected: "
-                    f"{port.get('open_ports')}"
                 )
             
         # Check download speed results
